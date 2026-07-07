@@ -1,15 +1,16 @@
-import config from '../../config.cjs';
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 
-const setDescription = async (m, gss) => {
+cmd({
+  pattern: "setdescription",
+  alias: ["setdesc", "setgroupbio"],
+  desc: "Set group description",
+  category: "group",
+  react: "ℹ️",
+}, async (m, gss) => {
   try {
     const botNumber = await gss.decodeJid(gss.user.id);
-    const prefix = config.PREFIX;
-const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
-const text = m.body.slice(prefix.length + cmd.length).trim();
-
-    const validCommands = ['setdescription', 'setdesc', 'setgroupbio'];
-
-    if (!validCommands.includes(cmd)) return;
+    const text = m.text || '';
 
     if (!m.isGroup) return m.reply("*📛 THIS COMMAND CAN ONLY BE USED IN GROUPS*");
     const groupMetadata = await gss.groupMetadata(m.from);
@@ -28,6 +29,4 @@ const text = m.body.slice(prefix.length + cmd.length).trim();
     console.error('Error:', error);
     m.reply('An error occurred while processing the command.');
   }
-};
-
-export default setDescription;
+});

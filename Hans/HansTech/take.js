@@ -1,11 +1,16 @@
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 import fs from 'fs/promises';
-import config from '../../config.cjs';
 
-const handleTakeCommand = async (m, gss) => {
+cmd({
+  pattern: "take",
+  alias: [],
+  desc: "Steal sticker",
+  category: "converter",
+  react: "🎭",
+}, async (m, gss) => {
   const prefix = config.PREFIX;
-  const [cmd, ...args] = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ') : ['', ''];
-
-  if (cmd !== 'take') return;
+  const args = (m.text || '').split(' ');
 
   const [providedPackname, providedAuthor] = args.join(' ').split('|');
 
@@ -19,13 +24,11 @@ const handleTakeCommand = async (m, gss) => {
   const quoted = m.quoted || {};
 
   if (!['imageMessage', 'videoMessage', 'stickerMessage'].includes(quoted.mtype)) {
-    return m.reply(`Send/Reply with an image or video to use ${prefix + cmd}`);
+    return m.reply(`Send/Reply with an image or video to use ${prefix}take`);
   }
 
   const mediaBuffer = await quoted.download();
   if (!mediaBuffer) throw new Error('Failed to download media.');
 
   await gss.sendImageAsSticker(m.from, mediaBuffer, m, { packname: global.packname, author: global.author });
-};
-
-export default handleTakeCommand;
+});

@@ -1,15 +1,14 @@
-import config from '../../config.cjs';
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 
-const linkgc = async (m, gss) => {
+cmd({
+  pattern: "linkgc",
+  alias: ["grouplink"],
+  desc: "Get group invite link",
+  category: "group",
+  react: "🔗",
+}, async (m, gss) => {
   try {
-    const prefix = config.PREFIX;
-const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
-const text = m.body.slice(prefix.length + cmd.length).trim();
-
-    const validCommands = ['linkgc', 'grouplink'];
-
-    if (!validCommands.includes(cmd)) return;
-
     if (!m.isGroup) {
       return m.reply('*📛 THIS COMMAND CAN ONLY BE USED IN GROUPS.*');
     }
@@ -31,6 +30,4 @@ const text = m.body.slice(prefix.length + cmd.length).trim();
     console.error('Error:', error);
     m.reply('An error occurred while processing the command.');
   }
-};
-
-export default linkgc;
+});

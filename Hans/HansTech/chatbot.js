@@ -1,100 +1,98 @@
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 import axios from 'axios';
-import config from '../../config.cjs';
 
-// Main command function
-const chatbotcommand = async (m, Matrix) => {
-    const botNumber = await Matrix.decodeJid(Matrix.user.id);
-    const isCreator = [botNumber, config.OWNER_NUMBER + '@s.whatsapp.net'].includes(m.sender);
-    const prefix = config.PREFIX;
-    const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
-    const text = m.body.slice(prefix.length + cmd.length).trim();
+cmd({
+  pattern: "chatbot",
+  alias: [],
+  desc: "Toggle chatbot",
+  category: "ai",
+  react: "🤖",
+}, async (m, Matrix) => {
+  const botNumber = await Matrix.decodeJid(Matrix.user.id);
+  const isCreator = [botNumber, config.OWNER_NUMBER + '@s.whatsapp.net'].includes(m.sender);
+  const text = m.text || '';
 
-    if (cmd === 'chatbot') {
-        if (!isCreator) return m.reply("*Only admin*");
+  if (text === 'on' || text === 'off') {
+    if (!isCreator) return m.reply("*Only admin*");
 
-        let responseMessage;
-
-        if (text === 'on') {
-            config.CHATBOT = true;
-            responseMessage = "Chatbot has been enabled.";
-        } else if (text === 'off') {
-            config.CHATBOT = false;
-            responseMessage = "Chatbot has been disabled.";
-        } else {
-            responseMessage = "Usage:\n- `chatbot on`: Enable Chatbot\n- `chatbot off`: Disable Chatbot";
-        }
-
-        try {
-            await Matrix.sendMessage(m.from, { text: responseMessage }, { quoted: m });
-        } catch (error) {
-            console.error("Error processing your request:", error);
-            await Matrix.sendMessage(m.from, { text: 'Error processing your request.' }, { quoted: m });
-        }
+    let responseMessage;
+    if (text === 'on') {
+      config.CHATBOT = true;
+      responseMessage = "Chatbot has been enabled.";
+    } else {
+      config.CHATBOT = false;
+      responseMessage = "Chatbot has been disabled.";
     }
 
-    // This part handles the chatbot response when it is enabled
-    if (config.CHATBOT) {
-        const mek = m;
-        if (!mek.message || mek.key.fromMe) return;
+    try {
+      await Matrix.sendMessage(m.from, { text: responseMessage }, { quoted: m });
+    } catch (error) {
+      console.error("Error processing your request:", error);
+      await Matrix.sendMessage(m.from, { text: 'Error processing your request.' }, { quoted: m });
+    }
+    return;
+  }
 
-        const from = mek.key.remoteJid;
-        const sender = mek.key.participant || from;
-        const isGroup = from.endsWith('@g.us');
-        const isChannel = from.endsWith('@broadcast');
+  if (!text) {
+    await Matrix.sendMessage(m.from, { text: "Usage:\n- `chatbot on`: Enable Chatbot\n- `chatbot off`: Disable Chatbot" }, { quoted: m });
+    return;
+  }
 
-        // Don't respond in channels
-        if (isChannel) return;
+  // Chatbot response when enabled
+  if (config.CHATBOT) {
+    const mek = m;
+    if (!mek.message || mek.key.fromMe) return;
 
-        const msgText = mek.body || '';
+    const from = mek.key.remoteJid;
+    const sender = mek.key.participant || from;
+    const isGroup = from.endsWith('@g.us');
+    const isChannel = from.endsWith('@broadcast');
 
-        // In group chats, only respond if tagged or replied
-        if (isGroup) {
-            const mentionedJid = mek.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
-            const isMentioned = mentionedJid.includes(botNumber);
-            const isQuoted = mek.message?.extendedTextMessage?.contextInfo?.participant === botNumber;
-            const isReplied = mek.message?.extendedTextMessage?.contextInfo?.stanzaId && isQuoted;
+    if (isChannel) return;
 
-            if (!isMentioned && !isReplied) return;
-        }
+    const msgText = mek.body || '';
 
-        // Save user chats
-        if (!global.userChats) global.userChats = {};
-        if (!global.userChats[sender]) global.userChats[sender] = [];
+    if (isGroup) {
+      const mentionedJid = mek.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
+      const isMentioned = mentionedJid.includes(botNumber);
+      const isQuoted = mek.message?.extendedTextMessage?.contextInfo?.participant === botNumber;
+      const isReplied = mek.message?.extendedTextMessage?.contextInfo?.stanzaId && isQuoted;
 
-        // Capture user input message
-        global.userChats[sender].push(`User: ${msgText}`);
+      if (!isMentioned && !isReplied) return;
+    }
 
-        if (global.userChats[sender].length > 15) {
-            global.userChats[sender].shift();
-        }
+    if (!global.userChats) global.userChats = {};
+    if (!global.userChats[sender]) global.userChats[sender] = [];
 
-        const userHistory = global.userChats[sender].join("\n");
+    global.userChats[sender].push(`User: ${msgText}`);
 
-        // Prepare the prompt for the chatbot (including conversation history)
-        const prompt = `
+    if (global.userChats[sender].length > 15) {
+      global.userChats[sender].shift();
+    }
+
+    const userHistory = global.userChats[sender].join("\n");
+
+    const prompt = `
 You are ʜᴀɴs-xᴍᴅ_ᴠ2, a friendly WhatsApp bot.
 
 ### Conversation History:
 ${userHistory}
-        `;
+    `;
 
-        try {
-            const { data } = await axios.get("https://mannoffc-x.hf.space/ai/logic", {
-                params: { "q": msgText, "logic": prompt }
-            });
+    try {
+      const { data } = await axios.get("https://mannoffc-x.hf.space/ai/logic", {
+        params: { "q": msgText, "logic": prompt }
+      });
 
-            const botResponse = data.result;
+      const botResponse = data.result;
 
-            // Add chatbot response to history
-            global.userChats[sender].push(`Bot: ${botResponse}`);
+      global.userChats[sender].push(`Bot: ${botResponse}`);
 
-            // Send the bot's response to the user
-            await Matrix.sendMessage(from, { text: botResponse }, { quoted: mek });
-        } catch (error) {
-            console.error('Error in chatbot response:', error);
-            await Matrix.sendMessage(m.from, { text: 'Error processing your request.' }, { quoted: m });
-        }
+      await Matrix.sendMessage(from, { text: botResponse }, { quoted: mek });
+    } catch (error) {
+      console.error('Error in chatbot response:', error);
+      await Matrix.sendMessage(m.from, { text: 'Error processing your request.' }, { quoted: m });
     }
-};
-
-export default chatbotcommand;
+  }
+});

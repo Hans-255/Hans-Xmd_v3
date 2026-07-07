@@ -1,15 +1,15 @@
-import config from '../../config.cjs';
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 
-const demote = async (m, gss) => {
+cmd({
+  pattern: "demote",
+  alias: ["unadmin"],
+  desc: "Demote group admin",
+  category: "group",
+  react: "📉",
+}, async (m, gss) => {
   try {
-    const prefix = config.PREFIX;
-const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
-const text = m.body.slice(prefix.length + cmd.length).trim();
-
-    const validCommands = ['demote', 'unadmin'];
-
-    if (!validCommands.includes(cmd)) return;
-
+    const text = m.text || '';
 
     if (!m.isGroup) return m.reply("*📛 THIS COMMAND CAN ONLY BE USED IN GROUPS*");
     const groupMetadata = await gss.groupMetadata(m.from);
@@ -47,6 +47,4 @@ const text = m.body.slice(prefix.length + cmd.length).trim();
     console.error('Error:', error);
     m.reply('An error occurred while processing the command.');
   }
-};
-
-export default demote;
+});

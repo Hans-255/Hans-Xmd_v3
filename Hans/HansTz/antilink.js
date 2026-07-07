@@ -2,7 +2,7 @@
 // Import required modules
 // ============================================================
 import { serialize } from "../../lib/Serializer.js";
-import config from "../../config.cjs";
+import config from "../../config.js";
 
 // ============================================================
 // Settings storage (per group)

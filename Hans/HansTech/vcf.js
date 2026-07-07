@@ -1,15 +1,16 @@
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 import fs from "fs";
 import path from "path";
-import config from "../../config.cjs";
 
-const vcfCompiler = async (m, gss, sock) => {
+cmd({
+  pattern: "vcf",
+  alias: ["vcard"],
+  desc: "Get contact VCF",
+  category: "main",
+  react: "📇",
+}, async (m, gss, sock) => {
   try {
-    const cmd = m.body.toLowerCase().trim();
-    if (!cmd.startsWith(config.PREFIX)) return;
-
-    const command = cmd.slice(config.PREFIX.length).trim();
-    if (command !== "vcf") return;
-
     if (!m.isGroup) {
       return m.reply("*THIS COMMAND CAN ONLY BE USED IN GROUPS!*");
     }
@@ -29,7 +30,6 @@ const vcfCompiler = async (m, gss, sock) => {
       const number = member.id.split("@")[0];
       const name = member.notify || member.name;
 
-      // Only save if there's a visible name
       if (name && name !== number) {
         vcfContent += `
 BEGIN:VCARD
@@ -55,7 +55,7 @@ END:VCARD`;
 
     const responseText = "*✅ Contact list compiled successfully with names only!*";
 
-    sock.sendMessage(
+    gss.sendMessage(
       m.from,
       {
         text: responseText,
@@ -83,8 +83,5 @@ END:VCARD`;
     m.reply("*✅ Contact list compiled successfully with names only!*");
   } catch (error) {
     console.error("Error in VCF Compilation:", error);
-    // Error message muted
   }
-};
-
-export default vcfCompiler;
+});

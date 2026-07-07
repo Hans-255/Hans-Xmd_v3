@@ -1,18 +1,17 @@
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 import Jimp from 'jimp';
 import jsQR from 'jsqr';
 import jpeg from 'jpeg-js';
-import config from '../../config.cjs';
 
-const readqr = async (m, gss) => {
+cmd({
+  pattern: "readqr",
+  alias: [],
+  desc: "Read QR code",
+  category: "converter",
+  react: "🔍",
+}, async (m, gss) => {
   try {
-    const prefix = config.PREFIX;
-const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
-const text = m.body.slice(prefix.length + cmd.length).trim();
-    
-    const validCommands = ['readqr'];
-
-    if (!validCommands.includes(cmd)) return;
-
     if (!m.quoted || m.quoted.mtype !== 'imageMessage') {
       return m.reply('Please quote an image containing a QR code with a caption.');
     }
@@ -20,7 +19,7 @@ const text = m.body.slice(prefix.length + cmd.length).trim();
     const buffer = await m.quoted.download();
     const image = await Jimp.read(buffer);
     const { data, width, height } = image.bitmap;
-    
+
     const code = jsQR(data, width, height);
 
     if (!code) {
@@ -32,6 +31,4 @@ const text = m.body.slice(prefix.length + cmd.length).trim();
     console.error('Error:', error);
     m.reply('An error occurred while processing the command.');
   }
-};
-
-export default readqr;
+});

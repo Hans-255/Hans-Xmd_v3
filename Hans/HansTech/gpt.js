@@ -1,24 +1,29 @@
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 import axios from 'axios';
-import config from '../../config.cjs';
 
-const gpt = async (m, sock) => {
+cmd({
+  pattern: "gpt",
+  alias: [],
+  desc: "GPT AI chat",
+  category: "ai",
+  react: "🤖",
+}, async (m, sock) => {
   const prefix = config.PREFIX;
-  const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
-  const text = m.body.slice(prefix.length + cmd.length).trim();
+  const text = m.text || '';
 
-  if (cmd === "gpt") {
-    if (!text) return sock.sendMessage(m.from, { text: `*Example:* ${prefix}gpt who is HansTz?` }, { quoted: m });
+  if (!text) return sock.sendMessage(m.from, { text: `*Example:* ${prefix}gpt who is HansTz?` }, { quoted: m });
 
-    try {
-      if (!global.userChats) global.userChats = {};
-      if (!global.userChats[m.sender]) global.userChats[m.sender] = [];
+  try {
+    if (!global.userChats) global.userChats = {};
+    if (!global.userChats[m.sender]) global.userChats[m.sender] = [];
 
-      global.userChats[m.sender].push(`User: ${text}`);
-      if (global.userChats[m.sender].length > 15) global.userChats[m.sender].shift();
+    global.userChats[m.sender].push(`User: ${text}`);
+    if (global.userChats[m.sender].length > 15) global.userChats[m.sender].shift();
 
-      const history = global.userChats[m.sender].join("\n");
+    const history = global.userChats[m.sender].join("\n");
 
-      const prompt = `
+    const prompt = `
 You are ʜᴀɴs-xᴍᴅ_ᴠ2, a friendly and intelligent WhatsApp bot. Chat naturally without asking repetitive questions, and do not ask, 'How can I assist you?'
 
 - **Owner & Creator:** HansTz  
@@ -50,19 +55,16 @@ HansTz is a **developer** (HTML, CSS, JavaScript, Node.js), **3D animator, music
 ${history}
 `;
 
-      const { data } = await axios.get("https://mannoffc-x.hf.space/ai/logic", {
-        params: { q: text, logic: prompt }
-      });
+    const { data } = await axios.get("https://mannoffc-x.hf.space/ai/logic", {
+      params: { q: text, logic: prompt }
+    });
 
-      const botReply = data?.result || "❌ Sorry, I couldn't process that.";
-      global.userChats[m.sender].push(`Bot: ${botReply}`);
-      sock.sendMessage(m.from, { text: botReply }, { quoted: m });
+    const botReply = data?.result || "❌ Sorry, I couldn't process that.";
+    global.userChats[m.sender].push(`Bot: ${botReply}`);
+    sock.sendMessage(m.from, { text: botReply }, { quoted: m });
 
-    } catch (e) {
-      console.error('GPT Error:', e);
-      sock.sendMessage(m.from, { text: `❌ hanstztech error: ${e.message}` }, { quoted: m });
-    }
+  } catch (e) {
+    console.error('GPT Error:', e);
+    sock.sendMessage(m.from, { text: `❌ hanstztech error: ${e.message}` }, { quoted: m });
   }
-};
-
-export default gpt;
+});

@@ -1,30 +1,28 @@
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 import fs from 'fs';
 import acrcloud from 'acrcloud';
-import config from '../../config.cjs';
-
 
 const acr = new acrcloud({
-host: 'identify-eu-west-1.acrcloud.com',
-access_key: '716b4ddfa557144ce0a459344fe0c2c9',
-access_secret: 'Lz75UbI8g6AzkLRQgTgHyBlaQq9YT5wonr3xhFkf'
+  host: 'identify-eu-west-1.acrcloud.com',
+  access_key: '716b4ddfa557144ce0a459344fe0c2c9',
+  access_secret: 'Lz75UbI8g6AzkLRQgTgHyBlaQq9YT5wonr3xhFkf'
 });
 
-const shazam = async (m, gss) => {
+cmd({
+  pattern: "shazam",
+  alias: ["hansfind", "whatmusic"],
+  desc: "Identify music",
+  category: "search",
+  react: "🎧",
+}, async (m, gss) => {
   try {
-    const prefix = config.PREFIX;
-const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
-const text = m.body.slice(prefix.length + cmd.length).trim();
-
-    const validCommands = ['shazam', 'hansfind', 'whatmusic'];
-    if (!validCommands.includes(cmd)) return;
-    
-    const quoted = m.quoted || {}; 
+    const quoted = m.quoted || {};
 
     if (!quoted || (quoted.mtype !== 'audioMessage' && quoted.mtype !== 'videoMessage')) {
       return m.reply('You asked about music. Please provide a quoted audio or video message for identification.');
     }
 
-    const mime = m.quoted.mimetype;
     try {
       const media = await m.quoted.download();
       const filePath = `./${Date.now()}.mp3`;
@@ -58,6 +56,4 @@ const text = m.body.slice(prefix.length + cmd.length).trim();
     console.error('Error:', error);
     m.reply('An Error Occurred While Processing The Command.');
   }
-};
-
-export default shazam;
+});

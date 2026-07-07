@@ -1,31 +1,33 @@
-
-
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 import axios from 'axios';
-import config from '../../config.cjs';
 
-const stickerCommandHandler = async (m, gss) => {
+cmd({
+  pattern: "sticker2",
+  alias: ["cry","kiss","kill","kick","hug","pat","lick","bite","yeet","bully","bonk","wink","poke","nom","slap","smile","wave","awoo","blush","smug","dance","happy","sad","cringe","cuddle","shinobu","handhold","glomp","highfive"],
+  desc: "Anime sticker GIFs",
+  category: "fun",
+  react: "🎭",
+}, async (m, gss) => {
   const prefix = config.PREFIX;
-const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
-const text = m.body.slice(prefix.length + cmd.length).trim();
-  
+  const cmdName = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
+
   const stickerCommands = ['cry', 'kiss', 'kill', 'kick', 'hug', 'pat', 'lick', 'bite', 'yeet', 'bully', 'bonk', 'wink', 'poke', 'nom', 'slap', 'smile', 'wave', 'awoo', 'blush', 'smug', 'dance', 'happy', 'sad', 'cringe', 'cuddle', 'shinobu', 'handhold', 'glomp', 'highfive'];
 
-  if (stickerCommands.includes(cmd)) {
-    const packname = `HANS-TZ`;
-    const author = '';
+  const action = stickerCommands.includes(cmdName) ? cmdName : 'hug';
 
-    try {
-      const { data } = await axios.get(`https://api.waifu.pics/sfw/${cmd}`);
-      if (data && data.url) {
-        gss.sendImageAsSticker(m.from, data.url, m, { packname, author });
-      } else {
-        m.reply('Error fetching sticker.');
-      }
-    } catch (error) {
-      console.error('Error fetching sticker:', error);
+  const packname = `HANS-TZ`;
+  const author = '';
+
+  try {
+    const { data } = await axios.get(`https://api.waifu.pics/sfw/${action}`);
+    if (data && data.url) {
+      gss.sendImageAsSticker(m.from, data.url, m, { packname, author });
+    } else {
       m.reply('Error fetching sticker.');
     }
+  } catch (error) {
+    console.error('Error fetching sticker:', error);
+    m.reply('Error fetching sticker.');
   }
-};
-
-export default stickerCommandHandler;
+});

@@ -1,7 +1,14 @@
+import { cmd } from '../../lib/commandRegistry.js';
+import config from '../../config.js';
 import fs from 'fs';
-import config from '../../config.cjs';
 
-const handleGreeting = async (m, gss) => {
+cmd({
+  pattern: "save",
+  alias: ["statusdown", "take2", "sent", "giv", "gib"],
+  desc: "Save status",
+  category: "main",
+  react: "💾",
+}, async (m, gss) => {
   try {
     const textLower = m.body.toLowerCase();
 
@@ -15,7 +22,6 @@ const handleGreeting = async (m, gss) => {
         const quotedMessage = m.message.extendedTextMessage.contextInfo.quotedMessage;
 
         if (quotedMessage) {
-          // Check if it's an image
           if (quotedMessage.imageMessage) {
             const imageCaption = quotedMessage.imageMessage.caption;
             const imageUrl = await gss.downloadAndSaveMediaMessage(quotedMessage.imageMessage);
@@ -30,7 +36,6 @@ const handleGreeting = async (m, gss) => {
             });
           }
 
-          // Check if it's a video
           if (quotedMessage.videoMessage) {
             const videoCaption = quotedMessage.videoMessage.caption;
             const videoUrl = await gss.downloadAndSaveMediaMessage(quotedMessage.videoMessage);
@@ -50,6 +55,4 @@ const handleGreeting = async (m, gss) => {
   } catch (error) {
     console.error('Error:', error);
   }
-};
-
-export default handleGreeting;
+});
