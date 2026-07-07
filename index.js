@@ -31,6 +31,7 @@ const orange = chalk.bold.hex("#FFA500");
 const lime = chalk.bold.hex("#32CD32");
 let useQR = false;
 let initialConnection = true;
+let reconnectCount = 0;
 const PORT = process.env.PORT || 3000;
 
 // Initialize express
@@ -64,7 +65,9 @@ async function downloadSessionData() {
         const filer = File.fromURL(`https://mega.nz/file/${sessdata}`);
         
         return new Promise((resolve) => {
+            let _done = false;
             filer.download((err, data) => {
+                if (_done) return; _done = true;
                 if (err) {
                     console.error('Error downloading session:', err);
                     resolve(false);
@@ -100,10 +103,6 @@ async function start() {
             browser: ["Hans-Xmd", "safari", "3.3"],
             auth: state,
             getMessage: async (key) => {
-                if (store) {
-                    const msg = await store.loadMessage(key.remoteJid, key.id);
-                    return msg.message || undefined;
-                }
                 return { conversation: "Hans-xmd whatsapp user bot" };
             }
         });
@@ -111,10 +110,20 @@ async function start() {
         Matrix.ev.on('connection.update', async (update) => {
             const { connection, lastDisconnect } = update;
             if (connection === 'close') {
-                if (lastDisconnect.error?.output?.statusCode !== DisconnectReason.loggedOut) {
-                    start();
-                }
+                  const statusCode = lastDisconnect?.error?.output?.statusCode;
+                  console.log(`Connection closed, status: ${statusCode}`);
+                  if (statusCode === DisconnectReason.loggedOut) {
+                      console.log('Session logged out. Update SESSION_ID and redeploy.');
+                  } else if (statusCode === DisconnectReason.connectionReplaced) {
+                      console.log('Connection replaced by another session.');
+                  } else {
+                      reconnectCount++;
+                      const delay = Math.min(5000 * reconnectCount, 60000);
+                      console.log(`Reconnecting in ${delay/1000}s (attempt ${reconnectCount})...`);
+                      setTimeout(start, delay);
+                  }
             } else if (connection === 'open') {
+                reconnectCount = 0;
                 if (initialConnection) {
                     console.log(chalk.green("✔️Hans-Xmd ɪs ɴᴏᴡ ᴏɴʟɪɴᴇ ᴀɴᴅ ᴘᴏᴡᴇʀᴇᴅ ᴜᴘ"));
 
@@ -188,7 +197,7 @@ async function start() {
 
     } catch (error) {
         console.error('Critical Error:', error);
-        process.exit(1);
+        reconnectCount++; setTimeout(start, Math.min(5000 * reconnectCount, 60000));
     }
 }
 
@@ -214,7 +223,7 @@ app.use(express.static(path.join(process.cwd(), 'Hans')));
 
 // Serve index.html for root path
 app.get('/', (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'mydata', 'index.html'));
+    res.sendFile(path.join(process.cwd(), 'Hans', 'index.html'));
 });
 
 // Start express server
