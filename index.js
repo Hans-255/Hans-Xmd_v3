@@ -32,7 +32,6 @@ const lime = chalk.bold.hex("#32CD32");
 let useQR = false;
 let initialConnection = true;
 let reconnectCount = 0;
-let reconnectCount = 0;
 const PORT = process.env.PORT || 3000;
 
 // Initialize express
