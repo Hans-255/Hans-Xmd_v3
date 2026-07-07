@@ -1,6 +1,7 @@
 import { cmd } from '../../lib/commandRegistry.js';
 import config from '../../config.js';
-import pkg, { prepareWAMessageMedia } from '@whiskeysockets/baileys';
+import pkg from '@whiskeysockets/baileys';
+const { prepareWAMessageMedia } = pkg;
 const { generateWAMessageFromContent, proto } = pkg;
 
 cmd({

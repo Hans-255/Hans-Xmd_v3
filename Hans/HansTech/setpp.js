@@ -1,6 +1,7 @@
 import { cmd } from '../../lib/commandRegistry.js';
 import config from '../../config.js';
-import { downloadMediaMessage } from '@whiskeysockets/baileys';
+import pkg from '@whiskeysockets/baileys';
+const { downloadMediaMessage } = pkg;
 
 cmd({
   pattern: "setpp",

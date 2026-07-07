@@ -1,4 +1,5 @@
-import pkg, { prepareWAMessageMedia } from '@whiskeysockets/baileys';
+import pkg from '@whiskeysockets/baileys';
+const { prepareWAMessageMedia } = pkg;
 const { generateWAMessageFromContent, proto } = pkg;
 import axios from 'axios';
 import config from '../../config.js';
