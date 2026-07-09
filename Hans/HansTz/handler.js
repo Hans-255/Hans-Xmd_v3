@@ -43,7 +43,16 @@ const Handler = async (chatUpdate, sock, logger) => {
     const m = serialize(JSON.parse(JSON.stringify(chatUpdate.messages[0])), sock, logger);
     if (!m.message) return;
 
-    const participants = m.isGroup ? await sock.groupMetadata(m.from).then(meta => meta.participants) : [];
+    let participants = [];
+    if (m.isGroup) {
+      try {
+        const meta = await sock.groupMetadata(m.from);
+        participants = meta.participants;
+      } catch (err) {
+        console.error(`groupMetadata failed for ${m.from}:`, err.message);
+        participants = [];
+      }
+    }
     const groupAdmins = m.isGroup ? getGroupAdmins(participants) : [];
     const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net';
     const isBotAdmins = m.isGroup ? groupAdmins.includes(botId) : false;
@@ -66,7 +75,11 @@ const Handler = async (chatUpdate, sock, logger) => {
       if (!isCreator) return;
     }
 
-    await handleAntilink(m, sock, logger, isBotAdmins, isAdmins, isCreator);
+    try {
+      await handleAntilink(m, sock, logger, isAdmins, isBotAdmins, isCreator);
+    } catch (err) {
+      console.error('Antilink handler error:', err.message);
+    }
 
     // Run middleware commands (pattern: null) on every message
     for (const c of commands) {

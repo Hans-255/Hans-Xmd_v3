@@ -1,16 +1,14 @@
-
 {
-  
   "name": "HANS-XMD_V3",
   "description": "Best Whatsapp bot made by Hans Tz",
-  "logo":"https://files.catbox.moe/1mdmlu.jpg",
+  "logo": "https://files.catbox.moe/1mdmlu.jpg",
   "keywords": [
     "whatsapp bot"
   ],
   "repository": "",
-  "stack":"heroku-24",
-  "env":{
-      "SESSION_ID": {
+  "stack": "heroku-24",
+  "env": {
+    "SESSION_ID": {
       "description": "Paste here session id that you have scanned",
       "required": true,
       "value": ""
@@ -19,6 +17,31 @@
       "description": "Enter public or private",
       "required": true,
       "value": "public"
+    },
+    "PREFIX": {
+      "description": "Command prefix, e.g. . or !",
+      "required": false,
+      "value": "."
+    },
+    "OWNER_NUMBER": {
+      "description": "Your WhatsApp number with country code, no + or spaces (e.g. 255753668403)",
+      "required": true,
+      "value": ""
+    },
+    "OWNER_NAME": {
+      "description": "Your display name as bot owner",
+      "required": false,
+      "value": ""
+    },
+    "GEMINI_KEY": {
+      "description": "Google Gemini API key for AI/chatbot commands",
+      "required": false,
+      "value": ""
+    },
+    "ANTILINK_WARNINGS": {
+      "description": "Number of warnings before antilink kicks a user (default 4)",
+      "required": false,
+      "value": "4"
     },
     "AUTO_STATUS_SEEN": {
       "description": "Enter true for autoview status. Or leave blank",
@@ -45,6 +68,16 @@
       "required": false,
       "value": ""
     },
+    "AUTO_REACT": {
+      "description": "Enter true if you want the bot to auto-react to messages. Or leave blank",
+      "required": false,
+      "value": ""
+    },
+    "AUTO_STICKER": {
+      "description": "Enter true to auto-convert incoming images to stickers. Or leave blank",
+      "required": false,
+      "value": ""
+    },
     "AUTO_BLOCK": {
       "description": "Enter it true if you want bot to auto block only 212 numbers. Or leave blank",
       "required": false,
@@ -54,10 +87,24 @@
       "description": "Enter it true if you want to reject call Or leave blank",
       "required": false,
       "value": ""
-   
-    }
     },
-    "buildpacks": [
+    "WELCOME": {
+      "description": "Enter true to send welcome/goodbye messages in groups. Or leave blank",
+      "required": false,
+      "value": ""
+    },
+    "CHATBOT": {
+      "description": "Enter true to enable AI chatbot replies. Or leave blank",
+      "required": false,
+      "value": ""
+    },
+    "VOICE_CHATBOT": {
+      "description": "Enter true to enable voice chatbot replies. Or leave blank",
+      "required": false,
+      "value": ""
+    }
+  },
+  "buildpacks": [
     {
       "url": "heroku/nodejs"
     },
