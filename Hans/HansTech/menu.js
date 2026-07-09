@@ -3,13 +3,12 @@ import config from '../../config.js';
 import moment from 'moment-timezone';
 
 const IMG = 'https://files.catbox.moe/1mdmlu.jpg';
-const AUDIO_URL = 'https://files.catbox.moe/bo0aab.mp3';
 const NEWSLETTER_CTX = {
   forwardingScore: 5,
   isForwarded: true,
   forwardedNewsletterMessageInfo: {
-    newsletterName: 'Hans-Xmd',
-    newsletterJid: '120363352087070233@newsletter',
+    newsletterName: 'HansTz - Hans-Xmd',
+    newsletterJid: '120363421513037430@newsletter',
   },
 };
 
@@ -56,13 +55,6 @@ _© ʜᴀɴs-xᴍᴅ — All Commands_`;
       image: { url: IMG },
       caption,
       contextInfo: { ...NEWSLETTER_CTX, mentionedJid: [m.sender] },
-    }, { quoted: m });
-
-    await sock.sendMessage(m.from, {
-      audio: { url: AUDIO_URL },
-      mimetype: 'audio/mpeg',
-      ptt: false,
-      contextInfo: { ...NEWSLETTER_CTX },
     }, { quoted: m });
 
   } catch (e) {

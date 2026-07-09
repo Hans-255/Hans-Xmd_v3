@@ -38,7 +38,7 @@ cmd({
         isForwarded: true,
         forwardedNewsletterMessageInfo: {
           newsletterName: "HansTz",
-          newsletterJid: "120363352087070233@newsletter",
+          newsletterJid: "120363421513037430@newsletter",
         },
         externalAdReply: {
           title: "Music Player",
@@ -67,7 +67,7 @@ cmd({
         isForwarded: true,
         forwardedNewsletterMessageInfo: {
           newsletterName: "Hans-Xmd",
-          newsletterJid: "120363352087070233@newsletter",
+          newsletterJid: "120363421513037430@newsletter",
         },
         externalAdReply: {
           title: songData.title,

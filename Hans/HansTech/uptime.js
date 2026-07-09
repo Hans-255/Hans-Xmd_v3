@@ -66,8 +66,8 @@ cmd({
             forwardingScore: 999,
             isForwarded: true,
             forwardedNewsletterMessageInfo: {
-              newsletterJid: '263717087382',
-              newsletterName: "HANS-XMD",
+              newsletterJid: '120363421513037430@newsletter',
+              newsletterName: "HansTz - Hans-Xmd",
               serverMessageId: 143
             }
           }

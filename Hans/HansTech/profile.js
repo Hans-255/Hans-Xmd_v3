@@ -37,7 +37,7 @@ cmd({
         mentionedJid: [target],
         forwardedNewsletterMessageInfo: {
           newsletterName: "Hans-Xmd",
-          newsletterJid: "120363352087070233@newsletter",
+          newsletterJid: "120363421513037430@newsletter",
         },
       }
     }, { quoted: fakeQuoted });

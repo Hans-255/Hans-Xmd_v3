@@ -59,7 +59,7 @@ cmd({
             isForwarded: true,
             forwardedNewsletterMessageInfo: {
               newsletterName: "HANSTZ TECH",
-              newsletterJid: "120363352087070233@newsletter",
+              newsletterJid: "120363421513037430@newsletter",
             },
           },
         },

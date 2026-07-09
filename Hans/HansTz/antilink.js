@@ -28,8 +28,8 @@ export const handleAntilink = async (
       forwardingScore: 5,
       isForwarded: true,
       forwardedNewsletterMessageInfo: {
-        newsletterName: "HANS-TECH",
-        newsletterJid: "120363352087070233@newsletter",
+        newsletterName: "HansTz - Hans-Xmd",
+        newsletterJid: "120363421513037430@newsletter",
       },
     },
   };

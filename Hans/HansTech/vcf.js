@@ -62,7 +62,7 @@ END:VCARD`;
         contextInfo: {
           isForwarded: true,
           forwardedNewsletterMessageInfo: {
-            newsletterJid: '120363352087070233@newsletter',
+            newsletterJid: '120363421513037430@newsletter',
             newsletterName: "𝑯𝑨𝑵𝑺-𝐓𝐳 𝑻𝑬𝑪𝑯",
             serverMessageId: -1,
           },
