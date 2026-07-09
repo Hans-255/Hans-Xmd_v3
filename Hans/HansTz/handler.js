@@ -58,10 +58,17 @@ const Handler = async (chatUpdate, sock, logger) => {
     const isBotAdmins = m.isGroup ? groupAdmins.includes(botId) : false;
     const isAdmins = m.isGroup ? groupAdmins.includes(m.sender) : false;
 
-    const PREFIX_REGEX = /^[\\/!#.]/;
-    const prefixMatch = PREFIX_REGEX.test(m.body) ? m.body.match(PREFIX_REGEX) : null;
-    const prefix = prefixMatch ? prefixMatch[0] : config.PREFIX;
-    const cmd = m.body.startsWith(prefix) ? m.body.slice(prefix.length).split(' ')[0].toLowerCase() : '';
+    // Accept any of the recognized prefix chars, an escaped custom PREFIX,
+    // and tolerate an optional space right after the prefix
+    // (".autotyping on" and ". autotyping on" both work).
+    const escapedPrefix = (config.PREFIX || '.').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const PREFIX_REGEX = new RegExp(`^(?:${escapedPrefix}|[\\\\/!#.])\\s*`);
+    const prefixMatch = m.body.match(PREFIX_REGEX);
+    const afterPrefix = prefixMatch ? m.body.slice(prefixMatch[0].length).trim() : '';
+    const cmd = afterPrefix.split(/\s+/)[0].toLowerCase();
+    // Override the naive Serializer.js split so args are correct even when
+    // there is an extra space after the prefix (e.g. ". autotyping on").
+    m.text = afterPrefix.split(/\s+/).slice(1).join(' ').trim();
 
     if (m.key && m.key.remoteJid === 'status@broadcast' && config.AUTO_STATUS_SEEN) {
       await sock.readMessages([m.key]);

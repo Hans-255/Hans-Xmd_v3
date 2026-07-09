@@ -64,11 +64,15 @@ cmd({
       }
     }, { quoted: m });
 
-    await sock.sendMessage(m.from, {
-      audio: { url: "https://github.com/Mrhanstz/HANS-XMD_V3/raw/refs/heads/main/Hans-Tz/HansTz.mp3" },
-      mimetype: 'audio/mp4',
-      ptt: true
-    }, { quoted: m });
+    try {
+      await sock.sendMessage(m.from, {
+        audio: { url: "https://raw.githubusercontent.com/Mrhanstz/HANS-XMD_V3/main/Hans-Tz/HansTz.mp3" },
+        mimetype: 'audio/mpeg',
+        ptt: true
+      }, { quoted: m });
+    } catch (audioErr) {
+      console.error('Repo audio send failed (non-fatal):', audioErr.message);
+    }
 
   } catch (e) {
     await sock.sendMessage(m.from, { text: `❌ Error fetching repo info:\n${e.message}` }, { quoted: m });

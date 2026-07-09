@@ -58,28 +58,33 @@ cmd({
 
     if (!audioUrl) return m.reply("Unable to fetch audio. Please try again.");
 
-    await sock.sendMessage(m.from, {
-      audio: { url: audioUrl },
-      fileName: `${songData.title}.mp3`,
-      mimetype: "audio/mpeg",
-      contextInfo: {
-        forwardingScore: 5,
-        isForwarded: true,
-        forwardedNewsletterMessageInfo: {
-          newsletterName: "Hans-Xmd",
-          newsletterJid: "120363421513037430@newsletter",
+    try {
+      await sock.sendMessage(m.from, {
+        audio: { url: audioUrl },
+        fileName: `${songData.title}.mp3`,
+        mimetype: "audio/mpeg",
+        contextInfo: {
+          forwardingScore: 5,
+          isForwarded: true,
+          forwardedNewsletterMessageInfo: {
+            newsletterName: "Hans-Xmd",
+            newsletterJid: "120363421513037430@newsletter",
+          },
+          externalAdReply: {
+            title: songData.title,
+            body: `.mp3 audio`,
+            thumbnailUrl: songData.thumbnail || 'https://files.catbox.moe/fhox3r.jpg',
+            mediaType: 1,
+            renderLargerThumbnail: true,
+            thumbnailHeight: 500,
+            thumbnailWidth: 500,
+          },
         },
-        externalAdReply: {
-          title: songData.title,
-          body: `.mp3 audio`,
-          thumbnailUrl: songData.thumbnail || 'https://files.catbox.moe/fhox3r.jpg',
-          mediaType: 1,
-          renderLargerThumbnail: true,
-          thumbnailHeight: 500,
-          thumbnailWidth: 500,
-        },
-      },
-    }, { quoted: m });
+      }, { quoted: m });
+    } catch (audioErr) {
+      console.error('Play audio send failed:', audioErr.message);
+      m.reply('❌ Found the song but failed to send the audio file. Try again.');
+    }
 
   } catch (error) {
     console.error("Error in play command:", error);
