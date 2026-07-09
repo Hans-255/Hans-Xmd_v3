@@ -84,7 +84,9 @@ async function start() {
       getMessage: async (key) => ({ conversation: 'Hans-xmd whatsapp user bot' }),
     });
 
-    Matrix.ev.setMaxListeners(50);
+    if (typeof Matrix.ev.setMaxListeners === 'function') {
+      Matrix.ev.setMaxListeners(50);
+    }
 
     Matrix.ev.on('connection.update', async (update) => {
       const { connection, lastDisconnect } = update;
